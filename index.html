@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastDelivery Advanced System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="style.js"></script>
+</head>
+<body>
+
+    <div id="client-layout-container" class="client-body">
+        <header>
+            <div class="logo" onclick="showClientPage('home')">FastDelivery</div>
+            <nav>
+                <a onclick="showClientPage('home')" id="nav-home" class="active">Home</a>
+                <a onclick="showClientPage('products')" id="nav-products">Products</a>
+                <a onclick="showClientPage('cart')" id="nav-cart">Cart (<span id="cart-count">0</span>)</a>
+                <a onclick="showClientPage('tracking')" id="nav-tracking">Track Order</a>
+                <a onclick="showClientPage('contact')" id="nav-contact">Contact</a>
+                <a onclick="showClientPage('auth')" id="nav-auth">Admin Access</a>
+            </nav>
+        </header>
+
+        <main class="client-main">
+            <section id="home" class="page active">
+                <div class="hero">
+                    <h1>FASTDELIVERY LOCAL SYSTEM</h1>
+                    <p>Experience automated dispatch pipelines instantly.</p>
+                    <button class="btn mt-20" onclick="showClientPage('products')">ORDER NOW</button>
+                </div>
+            </section>
+
+            <section id="products" class="page">
+                <h2>Product Showcase Catalog</h2>
+                <div class="products-grid" 
+                id="clientProductsGrid"
+                >
+            </div>
+            </section>
+
+            <section id="cart" class="page">
+                <h2>Your Shopping Cart Storage</h2>
+                <table>
+                    <thead>
+                        <tr><th>Product</th><th>Quantity</th><th>Price Total</th></tr>
+                    </thead>
+                    <tbody id="cart-table-body"></tbody>
+                </table>
+                <div style="display:flex; justify-content: space-between; margin-top: 1rem;">
+                    <h3>Total Payable:</h3>
+                    <h2 id="cart-total" style="color: var(--primary);">₦0</h2>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <button class="btn btn-secondary" onclick="showClientPage('products')">Continue Shopping</button>
+                    <button class="btn" onclick="goToCheckout()">Proceed to Checkout</button>
+                </div>
+            </section>
+
+            <section id="checkout" class="page">
+                <h2>Secure Checkout Terminal</h2>
+                <form id="checkout-form" onsubmit="processCheckout(event)" style="margin-top:1.5rem;">
+                    <div class="form-group"><label>Customer Full Name:</label><input type="text" required id="cust-name"></div>
+                    <div class="form-group"><label>Email Address:</label><input type="email" required id="cust-email"></div>
+                    <div class="form-group"><label>Phone Contact:</label><input type="tel" required id="cust-phone"></div>
+                    <div class="form-group"><label>Physical Delivery Address:</label><textarea rows="2" required id="cust-address"></textarea></div>
+                    <div class="form-group">
+                        <label>Payment Selection Option:</label>
+                        <select id="cust-payment">
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Confirm & Place Purchase Order</button>
+                </form>
+            </section>
+
+            <section id="tracking" class="page">
+                <h2>Live Milestone Order Tracker</h2>
+                <div class="form-group" style="margin-top:1.5rem;">
+                    <label>Enter Registered Order ID Number:</label>
+                    <input type="text" id="track-id-input" placeholder="e.g. 001">
+                </div>
+                <button class="btn" onclick="trackOrder()">Locate Shipment Package</button>
+                <div id="status-container" style="margin-top:2rem; font-weight:bold; display:none; padding:1.5rem; border-radius:6px; background:#f8f9fa;">
+                    Current Logistics Status Flag: <span id="track-status-text"></span>
+                </div>
+            </section>
+
+            <section id="contact" class="page">
+                <h2>Contact Corporate Desk</h2>
+                <form onsubmit="handleContactSubmission(event)" style="margin-top:1rem;">
+                    <div class="form-group"><label>Full Name:</label><input type="text" required id="cont-name"></div>
+                    <div class="form-group"><label>Email Address:</label><input type="email" required id="cont-email"></div>
+                    <div class="form-group"><label>Message Content:</label><textarea rows="3" required id="cont-msg"></textarea></div>
+                    <button type="submit" class="btn">Transmit Message Package</button>
+                </form>
+            </section>
+
+            <section id="auth" class="page">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top:1rem;">
+                    <div>
+                        <h2>Admin Account Login</h2>
+                        <form onsubmit="handleAdminLogin(event)" style="margin-top:1rem;">
+                            <div class="form-group"><label>Registered Email Address:</label><input type="email" required id="log-email" value="admin@delivery.com"></div>
+                            <div class="form-group"><label>Account Password Security Key:</label><input type="password" required id="log-pass" value="admin123"></div>
+                            <button type="submit" class="btn">Authenticate Portal Access</button>
+                        </form>
+                    </div>
+                    <div style="border-left: 1px solid var(--border); padding-left: 3rem;">
+                        <h2>Register Admin Sign-In Identity</h2>
+                        <form onsubmit="handleAdminSignUp(event)" style="margin-top:1rem;">
+                            <div class="form-group"><label>Full Admin Identity Name:</label><input type="text" required id="sig-name"></div>
+                            <div class="form-group"><label>Desired Portal Corporate Email:</label><input type="email" required id="sig-email"></div>
+                            <div class="form-group"><label>Establish Secure Passkey Phrase:</label><input type="password" required id="sig-pass"></div>
+                            <button type="submit" class="btn btn-secondary">Create Administrator Account Record</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="admin-layout-container" class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">FastDelivery Suite</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-overview')" id="aside-adm-overview" class="active">🏠 Dashboard Overview</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-orders')" id="aside-adm-orders">📦 Orders Management</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-products')" id="aside-adm-products">🛍 Product Management</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-customers')" id="aside-adm-customers">👥 Customer Directory</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-riders')" id="aside-adm-riders">🚚 Delivery Riders Dispatch</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-tracking')" id="aside-adm-tracking">📍 Live Tracking Operations</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-payments')" id="aside-adm-payments">💳 Payment Ledger Vault</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-reports')" id="aside-adm-reports">📊 Reports & Metrics Charts</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-messages')" id="aside-adm-messages">💬 Incoming Client Desk Inbox</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-notifications')" id="aside-adm-notifications">🔔 Live System Notifications</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-settings')" id="aside-adm-settings">⚙️ Corporate System Settings</a></li>
+                <li class="sidebar-item"><a onclick="showAdminSection('adm-profile')" id="aside-adm-profile">👤 Account Profile Details</a></li>
+                <li class="sidebar-item" style="margin-top: 2rem; border-top: 1px solid #3e444f;"><a onclick="logoutAdminPortal()" style="color:var(--primary);">🚪 Terminate Session (Logout)</a></li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            
+            <section id="adm-overview" class="page active">
+                <h2>Strategic Operations Dashboard Overview</h2>
+                <div class="admin-stats" style="margin-top:1.5rem;">
+                    <div class="stat-card" style="border-left-color: var(--secondary);"><h3>Total Gross Orders</h3><p id="stat-total-orders">0</p></div>
+                    <div class="stat-card" style="border-left-color: var(--warning);"><h3>Pending Approvals</h3><p id="stat-pending-orders">0</p></div>
+                    <div class="stat-card" style="border-left-color: var(--info);"><h3>Processing Items</h3><p id="stat-processing-orders">0</p></div>
+                    <div class="stat-card" style="border-left-color: var(--success);"><h3>Delivered Pipelines</h3><p id="stat-delivered-orders">0</p></div>
+                    <div class="stat-card" style="border-left-color: #7f8c8d;"><h3>Cancelled Shipments</h3><p id="stat-cancelled-orders">0</p></div>
+                    <div class="stat-card" style="border-left-color: var(--purple);"><h3>Registered Customers</h3><p id="stat-total-customers">0</p></div>
+                    <div class="stat-card" style="border-left-color: var(--orange);"><h3>Active Catalog Products</h3><p id="stat-total-products">0</p></div>
+                    <div class="stat-card" style="border-left-color: #2ed573;"><h3>Total Capital Revenue</h3><p id="stat-total-revenue">₦0</p></div>
+                </div>
+            </section>
+
+            <section id="adm-orders" class="page">
+                <h2>Master Logistics Order Operations Management</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Customer Name</th><th>Phone Route</th><th>Destination Address</th>
+                                <th>Cart Payload</th><th>Payment Vehicle</th><th>Status State</th><th>Est. Date</th><th>Operations Execution</th>
+                            </tr>
+                        </thead>
+                        <tbody id="master-orders-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="adm-products" class="page">
+                <h2>Product Inventory Configuration Manager</h2>
+                <div style="background:var(--light); padding:1.5rem; border-radius:6px; margin: 1rem 0;">
+                    <h4>Append New Product Node Entry</h4>
+                    <form onsubmit="handleAddNewProduct(event)" style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem; align-items:flex-end;">
+                        <div class="form-group" style="flex:2;"><label>Product Descriptor Title Name</label><input type="text" required id="add-p-name"></div>
+                        <div class="form-group" style="flex:1;"><label>Price Model (₦)</label><input type="number" required id="add-p-price"></div>
+                        <div class="form-group" style="flex:1;"><label>Stock Quantities</label><input type="number" required id="add-p-stock" value="50"></div>
+                        <div class="form-group" style="flex:1;"><label>Emoji Icon Asset</label><input type="text" required id="add-p-icon" value="📦"></div>
+                        <button type="submit" class="btn" style="margin-bottom:1.25rem;">Inject Entry Node</button>
+                    </form>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Emoji</th><th>Product Identifier</th><th>Cost Basis Unit Price</th><th>Stock Volume Units</th><th>Management Adjust Actions</th></tr>
+                    </thead>
+                    <tbody id="inventory-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="adm-customers" class="page">
+                <h2>Customer Directory Database Access</h2>
+                <table>
+                    <thead>
+                        <tr><th>Customer Unique Identifier</th><th>Full System Identity Name</th><th>Communications Email</th><th>Phone Number</th><th>Order Frequency Count</th><th>System Directory Access Permission Status</th></tr>
+                    </thead>
+                    <tbody id="customer-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="adm-riders" class="page">
+                <h2>Delivery Riders Dispatch Configuration Management</h2>
+                <table>
+                    <thead>
+                        <tr><th>Personnel Name Identifier</th><th>Mobile Phone Number</th><th>Active Load Manifest Order Payload</th><th>Current Route Coordinates</th><th>Availability State Presence</th><th>Historical Dispatch Performance Score</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Tunde Balogun</td><td>0805551122</td><td>ID #001</td><td>Ikeja Flight Vector Area</td><td><span class="badge bg-confirmed">Online</span></td><td>94.2% Success Vector</td></tr>
+                        <tr><td>Chidi Nwosu</td><td>0805553344</td><td>None Assigned</td><td>Lekki Phase 1 Sector Zone</td><td><span class="badge bg-cancelled">Offline</span></td><td>89.1% Success Vector</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="adm-tracking" class="page">
+                <h2>Live Telemetry Routing Track System Control</h2>
+                <table>
+                    <thead>
+                        <tr><th>Active Code Tracking ID</th><th>Customer Address Point</th><th>Dispatched Logistic Status Progress Tracking Node Block</th></tr>
+                    </thead>
+                    <tbody id="tracking-system-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="adm-payments" class="page">
+                <h2>Payment Settlement Reconciliation Ledger Registers</h2>
+                <div class="admin-stats">
+                    <div class="stat-card" style="border-left-color: var(--success);"><h3>Paid Settlements</h3><p id="pay-settled-count">0</p></div>
+                    <div class="stat-card" style="border-left-color: var(--warning);"><h3>Awaiting Collection Clearance</h3><p id="pay-unpaid-count">0</p></div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Transaction Order Code ID Reference</th><th>Payer Account Profile</th><th>Settlement Account Cost Total</th><th>Remittance Routing Modality</th><th>Payment Execution State Clear Status</th></tr>
+                    </thead>
+                    <tbody id="payment-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="adm-reports" class="page">
+                <h2>Performance Analytics Reports Graphs Visualization Engine</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:1.5rem;">
+                    <div>
+                        <h4>Gross Revenue Operational Distribution Analysis Matrix</h4>
+                        <div class="chart-box">
+                            <div class="chart-bar" style="height:30%;">Daily Order Velocity</div>
+                            <div class="chart-bar" style="height:65%;">Weekly Processing Load</div>
+                            <div class="chart-bar" style="height:95%;">Monthly Accumulated Inflows</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Best-Selling Core Inventory Products & Performance Profiles</h4>
+                        <ul style="margin-top:1.5rem; list-style-position:inside; line-height:2;">
+                            <li>Premium Laptop Segment Node Unit (Highest Grossing Yield)</li>
+                            <li>Mobile Mobile Electronics System Module</li>
+                            <li>Fleet Operations Dispatch Target Windows Efficiency Index (91.5% On-Time Matrix)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="adm-messages" class="page">
+                <h2>Corporate Communication Inquiry Management Queue</h2>
+                <table>
+                    <thead>
+                        <tr><th>Sender Component Name</th><th>Communication Inflow Channel Address Email</th><th>Inbound Inquiry Message Body Document Text</th><th>Receipt Log Time Date</th><th>Response Management Options</th></tr>
+                    </thead>
+                    <tbody id="messages-table-body"></tbody>
+                </table>
+            </section>
+
+            <section id="adm-notifications" class="page">
+                <h2>System Core Operation Event Notifications Streams Trace Logs</h2>
+                <div id="system-notification-event-stream" style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1.5rem;">
+                    <div style="padding:0.75rem; border-radius:4px; background:#e3f2fd; border-left:4px solid var(--info);">[SYS EVENT LOG] Initializing FastDelivery Application Storage Array Core Initialization Context Engine Layer.</div>
+                </div>
+            </section>
+
+            <section id="adm-settings" class="page">
+                <h2>System Core Environmental Variable Engine Settings Parameters</h2>
+                <form onsubmit="alert('Core system context configurations committed permanently.'); event.preventDefault();" style="margin-top:1.5rem;">
+                    <div class="form-row">
+                        <div class="form-group"><label>Enterprise Framework Entity Corporate Brand Name</label><input type="text" value="FastDelivery Local Core Group Ltd"></div>
+                        <div class="form-group"><label>Base System Outbound Distribution Routing Delivery Surcharge Fee Cost Model (₦)</label><input type="number" value="2500"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Support Gateway Pipeline Communications Monitoring Email Account</label><input type="email" value="root-ops@fastdelivery.com"></div>
+                        <div class="form-group"><label>Main Office Terminal Physical Address Point Coordinates</label><input type="text" value="HQ Tech Complex Hub, Sabo Yaba, Lagos Region Sector"></div>
+                    </div>
+                    <button type="submit" class="btn">Commit Variable Constants Overrides</button>
+                </form>
+            </section>
+
+            <section id="adm-profile" class="page">
+                <h2>Administrator Security Credentials Access Target Profile Account</h2>
+                <div style="display:flex; gap:2rem; align-items:center; margin-top:1.5rem; background: var(--light); padding:1.5rem; border-radius:8px;">
+                    <div style="width:100px; height:100px; background:#ccc; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.5rem;">👤</div>
+                    <div>
+                        <h3 id="profile-admin-name">Superuser Developer Operator Context Entry</h3>
+                        <p id="profile-admin-email" style="color:#666; margin-bottom:0.5rem;">admin@delivery.com</p>
+                        <span class="badge bg-delivered">System Root Access Authorization Security Role</span>
+                    </div>
+                </div>
+                <form onsubmit="alert('Security cryptographic verification tokens updated.'); event.preventDefault();" style="margin-top:2rem;">
+                    <h4>Change Cryptographic Passkey Phrase Verification Code</h4>
+                    <div class="form-group" style="margin-top:1rem;"><label>Enter Currently Active Passkey String</label><input type="password" required></div>
+                    <div class="form-group"><label>Assign Next Generation Cryptographic Keyway Value</label><input type="password" required></div>
+                    <button type="submit" class="btn btn-secondary">Inject Security Credentials Remodeling Updates</button>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+    
+</body>
+</html>
